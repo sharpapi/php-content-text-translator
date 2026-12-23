@@ -31,6 +31,9 @@ class TextTranslatorClient extends SharpApiClient
      * @param string $fromLanguage Source language (default: English)
      * @param string|null $voiceTone Optional tone of voice for the translation
      * @param string|null $context Optional additional context for better translation
+     * @param array<int, array{source: string, target: string}>|array<string, string> $glossary Optional, up to 200 terms
+     *        that must be translated this way: a list of ['source' => ..., 'target' => ...] pairs or a source => target map
+     * @param list<string> $doNotTranslate Optional, up to 200 terms kept exactly as written, such as brand names
      * @return string Status URL for polling the job result
      * @throws GuzzleException
      * @api
@@ -40,16 +43,47 @@ class TextTranslatorClient extends SharpApiClient
         string $toLanguage,
         string $fromLanguage = 'English',
         ?string $voiceTone = null,
-        ?string $context = null
+        ?string $context = null,
+        array $glossary = [],
+        array $doNotTranslate = []
     ): string {
-        $response = $this->makeRequest('POST', '/content/translate', array_filter([
+        $data = array_filter([
             'content' => $content,
             'language' => $toLanguage,
             'from_language' => $fromLanguage,
             'voice_tone' => $voiceTone,
             'context' => $context,
-        ], fn($v) => $v !== null));
+        ], fn($v) => $v !== null);
+
+        if ($glossary !== []) {
+            $data['glossary'] = $this->glossaryPairs($glossary);
+        }
+        if ($doNotTranslate !== []) {
+            $data['do_not_translate'] = array_values($doNotTranslate);
+        }
+
+        $response = $this->makeRequest('POST', '/content/translate', $data);
 
         return $this->parseStatusUrl($response);
+    }
+
+    /**
+     * Turns a source => target map into the list of pairs the API documents; a list is kept as it is.
+     *
+     * @param array<int, array{source: string, target: string}>|array<string, string> $glossary
+     * @return list<array{source: string, target: string}>
+     */
+    private function glossaryPairs(array $glossary): array
+    {
+        if (array_is_list($glossary)) {
+            return $glossary;
+        }
+
+        $pairs = [];
+        foreach ($glossary as $source => $target) {
+            $pairs[] = ['source' => (string) $source, 'target' => $target];
+        }
+
+        return $pairs;
     }
 }

@@ -84,6 +84,22 @@ try {
 }
 ```
 
+### Glossary and terms to keep
+
+Two optional arguments control how specific terms come out:
+
+- `glossary`: up to 200 terms that must be translated a given way, as a `source => target` map or a list of `['source' => ..., 'target' => ...]` pairs.
+- `doNotTranslate`: up to 200 terms kept exactly as written, such as brand and product names.
+
+```php
+$statusUrl = $client->translateText(
+    content: 'Acme sends the invoice with every order.',
+    toLanguage: 'German',
+    glossary: ['invoice' => 'Rechnung', 'order' => 'Bestellung'],
+    doNotTranslate: ['Acme'],
+);
+```
+
 ---
 
 ## Example Response
@@ -106,6 +122,20 @@ try {
 }
 
 ```
+---
+
+## Links
+
+Learn more about the [Advanced Text Translator API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/advanced-text-translator) on SharpAPI.com.
+
+Related APIs on SharpAPI.com:
+
+- [Document Translation API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/document-translator)
+- [Proofread & Grammar Checker API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/proofread-grammar-checker)
+- [Paraphrase Text API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/paraphrase-text)
+
+SharpAPI is a product of [A2Z WEB PTE. LTD.](https://a2zweb.co/).
+
 ---
 
 ## Changelog
